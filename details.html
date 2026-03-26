@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | CAMERAPARTSLK</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="config.js"></script>
+
+    <style>
+        :root { --bg: #0a0a0a; --card: #1a1a1a; --gold: #ff6600; --text: #f5f5f5; --border: #333; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; }
+        header { background: var(--card); padding: 20px 5%; border-bottom: 1px solid var(--border); }
+        .container { max-width: 1100px; margin: 40px auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .image-box img { width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+        .info-box h1 { color: var(--gold); font-size: 2.2rem; }
+        .price { font-size: 36px; font-weight: bold; margin: 20px 0; }
+        .desc-container { background: #111; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .buy-now { background: var(--gold); color: black; border: none; padding: 18px; font-weight: bold; width: 100%; cursor: pointer; border-radius: 4px; }
+        .loader { border: 4px solid #333; border-top: 4px solid var(--gold); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; display: none; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header><div style="font-size: 24px; font-weight: bold; color: var(--gold);">CAMERAPARTSLK</div></header>
+
+<div class="container">
+    <div class="image-box">
+        <a href="index.html" style="color:#888; text-decoration:none;">← Back</a><br><br>
+        <img id="itemImg" src="https://via.placeholder.com/500">
+    </div>
+    <div class="info-box">
+        <div id="loadingDetails" class="loader" style="display:block;"></div>
+        <span id="itemCat" style="color:#888;">Category</span>
+        <h1 id="itemName">Loading...</h1>
+        <div class="price" id="itemPriceDisplay">...</div>
+        <div class="desc-container">
+            <div id="itemDesc">Fetching details...</div>
+        </div>
+        <button class="buy-now" onclick="orderWhatsApp()">ORDER VIA WHATSAPP</button>
+    </div>
+</div>
+
+<script>
+    const productId = new URLSearchParams(window.location.search).get('id');
+    if (productId) {
+        db.collection("products").doc(productId).get().then((doc) => {
+            document.getElementById('loadingDetails').style.display = 'none';
+            if (doc.exists) {
+                const data = doc.data();
+                document.getElementById('itemName').innerText = data.name;
+                document.getElementById('itemPriceDisplay').innerText = lkrFormatter.format(data.price);
+                document.getElementById('itemImg').src = data.img || 'https://via.placeholder.com/500';
+                document.getElementById('itemCat').innerText = data.category;
+                document.getElementById('itemDesc').innerText = data.description || "No description.";
+            }
+        });
+    }
+    function orderWhatsApp() {
+        const msg = `Interested in: ${document.getElementById('itemName').innerText} (${document.getElementById('itemPriceDisplay').innerText})\nLink: ${window.location.href}`;
+        window.open(`https://wa.me/94764889858?text=${encodeURIComponent(msg)}`);
+    }
+</script>
+</body>
+</html>
